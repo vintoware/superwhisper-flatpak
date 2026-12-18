@@ -19,6 +19,15 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state"
 
+# The indicator wrapper runs the indicator with XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR/app/$APP_ID
+# (see libexec/…/indicator), and a Settings window opened from the tray inherits it. Its
+# toggles run `superwhisper general set …` through this launcher, which nested app/$APP_ID
+# twice: control.sock's path reached 108 bytes and failed with "path must be shorter than
+# SUN_LEN". Undo the indicator's change so every launch sees the sandbox's real dir.
+case "${XDG_RUNTIME_DIR:-}" in
+  */app/"$APP_ID") export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR%/app/"$APP_ID"}" ;;
+esac
+
 # Every `flatpak run` gets a private /run/user/$UID; $XDG_RUNTIME_DIR/app/$APP_ID is the
 # one directory all instances (daemon, settings window, CLI) share, and it is bind
 # mounted at the same path on the host, which KWin needs to read the focus script.

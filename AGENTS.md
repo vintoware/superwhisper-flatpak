@@ -113,6 +113,12 @@ apps' volume with `pactl`. Muffle is opt-in (`defaultPlaybackBehavior`; default 
   making `WAYLAND_DISPLAY` absolute and pinning `PIPEWIRE_RUNTIME_DIR`. Check with
   `busctl --user get-property <item> /StatusNotifierItem org.kde.StatusNotifierItem IconName`:
   the path must be readable on the host.
+  Everything the indicator starts inherits that `XDG_RUNTIME_DIR`, including a Settings
+  window opened from the tray. Settings applies toggles by running
+  `superwhisper general set …` through the launcher, so `env.sh` strips a trailing
+  `/app/$APP_ID` before deriving `SUPERWHISPER_RUNTIME`. Without that, the path was nested
+  twice and `control.sock` reached 108 bytes: "path must be shorter than SUN_LEN" (seen
+  in 1.5.0 when turning on Realtime).
 - `AT_SPI_BUS_ADDRESS` is unset, so AT-SPI asks `org.a11y.Bus` for the host's
   accessibility bus (mounted via `xdg-run/at-spi`). Flatpak's a11y proxy only lets an
   app publish its own tree, and upstream reads other apps' focused text fields.
